@@ -1407,7 +1407,11 @@ dremio,"DATEDIFF(yyyy,@start, @end)",(YEAR(CAST(@end AS DATE)) - YEAR(CAST(@star
 dremio,"DATEDIFF(yy,@start, @end)",(YEAR(CAST(@end AS DATE)) - YEAR(CAST(@start AS DATE)))
 dremio,"DATEFROMPARTS(@year,@month,@day)","TO_DATE(TO_CHAR(@year,'0000')||'-'||TO_CHAR(@month,'00')||'-'||TO_CHAR(@day,'00'), 'YYYY-MM-DD')"
 dremio,"DATETIMEFROMPARTS(@year,@month,@day,@hour,@minute,@second,@ms)","TO_TIMESTAMP(TO_CHAR(@year,'0000')||'-'||TO_CHAR(@month,'00')||'-'||TO_CHAR(@day,'00')||' '||TO_CHAR(@hour,'00')||':'||TO_CHAR(@minute,'00')||':'||TO_CHAR(@second,'00'), 'YYYY-MM-DD HH24:MI:SS')"
-dremio,"eomonth(@date)","LAST_DAY(@date)"
+dremio,"eomonth(CAST(@date AS DATE))","<LAST_DAY_CAST>(CAST(@date AS DATE))"
+dremio,"LAST_DAY(CAST(@date AS DATE))","<LAST_DAY_CAST>(CAST(@date AS DATE))"
+dremio,"eomonth(@date)","<LAST_DAY_CAST>(CAST(@date AS DATE))"
+dremio,"LAST_DAY(@date)","<LAST_DAY_CAST>(CAST(@date AS DATE))"
+dremio,<LAST_DAY_CAST>,LAST_DAY
 dremio,DAY(@date),DAYOFMONTH(CAST(@date AS DATE))
 dremio,MONTH(@date),MONTH(CAST(@date AS DATE))
 dremio,YEAR(@date),YEAR(CAST(@date AS DATE))
