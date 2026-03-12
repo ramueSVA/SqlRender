@@ -143,9 +143,11 @@ test_that("translate sql server -> Dremio EOMONTH()", {
   sql <- translate("SELECT eomonth(payer_plan_period_start_date) AS obs_month_end",
                    targetDialect = "dremio"
   )
+  # Dremio requires LAST_DAY(<DATETIME>); wrapping with CAST avoids
+  # "Cannot apply 'LAST_DAY' to arguments of type 'LAST_DAY(<VARCHAR>)'"
   expect_equal_ignore_spaces(
     sql,
-    "SELECT LAST_DAY(payer_plan_period_start_date) AS obs_month_end"
+    "SELECT LAST_DAY(CAST(payer_plan_period_start_date AS DATE)) AS obs_month_end"
   )
 })
 
@@ -432,6 +434,31 @@ test_that("translate sql server -> Dremio cast varchar and concat", {
                    targetDialect = "dremio"
   )
   expect_equal_ignore_spaces(sql, "select cast('test' as VARCHAR(10)) || 'ing'")
+})
+
+# LAST_DAY must receive a DATE argument in Dremio; raw VARCHAR columns would
+# cause: "Cannot apply 'LAST_DAY' to arguments of type 'LAST_DAY(<VARCHAR>)'".
+# Therefore every LAST_DAY(@date) call is wrapped with CAST(@date AS DATE).
+test_that("translate sql server -> Dremio LAST_DAY wraps argument in CAST AS DATE", {
+  sql <- translate("SELECT LAST_DAY(observation_period_start_date) FROM observation_period;",
+                   targetDialect = "dremio"
+  )
+  expect_equal_ignore_spaces(
+    sql,
+    "SELECT LAST_DAY(CAST(observation_period_start_date AS DATE)) FROM observation_period;"
+  )
+})
+
+# EOMONTH (SQL Server syntax) is translated to LAST_DAY(CAST(... AS DATE))
+# so that Dremio never receives LAST_DAY on a VARCHAR expression.
+test_that("translate sql server -> Dremio EOMONTH translates to LAST_DAY with CAST AS DATE", {
+  sql <- translate("SELECT EOMONTH(observation_period_start_date) FROM observation_period;",
+                   targetDialect = "dremio"
+  )
+  expect_equal_ignore_spaces(
+    sql,
+    "SELECT LAST_DAY(CAST(observation_period_start_date AS DATE)) FROM observation_period;"
+  )
 })
 
 #
